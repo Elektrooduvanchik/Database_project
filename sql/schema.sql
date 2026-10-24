@@ -56,10 +56,10 @@ CREATE TABLE DecisionType
 CREATE TABLE Client
 (
     id_client SERIAL,
-    fio       VARCHAR(255) NOT NULL,
-    phone     VARCHAR(20)  NOT NULL,
-    email     VARCHAR(100) UNIQUE,
-    address   TEXT,
+    fio       VARCHAR(100) NOT NULL,
+    phone     VARCHAR(50)  NOT NULL,
+    email     VARCHAR(254) UNIQUE,
+    address   VARCHAR(300),
     CONSTRAINT pk_client PRIMARY KEY (id_client),
     CONSTRAINT uq_client_phone UNIQUE (phone),
     CONSTRAINT chk_email CHECK (email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$')
@@ -71,8 +71,8 @@ CREATE TABLE ServiceCenter
     id_sc   SERIAL,
     name    VARCHAR(200) NOT NULL,
     city    VARCHAR(100) NOT NULL,
-    address TEXT,
-    phone   VARCHAR(20)  NOT NULL,
+    address VARCHAR(300) NOT NULL,
+    phone   VARCHAR(50)  NOT NULL,
     CONSTRAINT pk_service_center PRIMARY KEY (id_sc)
 );
 
@@ -81,10 +81,10 @@ CREATE TABLE Employee
 (
     id_emp     SERIAL,
     id_sc      INTEGER      NOT NULL,
-    fio        VARCHAR(255) NOT NULL,
-    department VARCHAR(100),
-    position   VARCHAR(100),
-    phone      VARCHAR(20),
+    fio        VARCHAR(100) NOT NULL,
+    department VARCHAR(100) NOT NULL,
+    position   VARCHAR(100) NOT NULL,
+    phone      VARCHAR(50),
     CONSTRAINT pk_emp PRIMARY KEY (id_emp),
     CONSTRAINT fk_emp_sc FOREIGN KEY (id_sc)
         REFERENCES ServiceCenter (id_sc)
@@ -97,7 +97,7 @@ CREATE TABLE Product
     id_product    SERIAL,
     serial_number VARCHAR(100) NOT NULL,
     name          VARCHAR(255) NOT NULL,
-    category      VARCHAR(100),
+    category      VARCHAR(100) NOT NULL,
     CONSTRAINT pk_product PRIMARY KEY (id_product),
     CONSTRAINT uq_product_serial_number UNIQUE (serial_number)
 );
@@ -135,10 +135,10 @@ CREATE TABLE RequestItem
     id_product INTEGER NOT NULL,
     quantity   INTEGER DEFAULT 1,
     reason     TEXT    NOT NULL,
-    CONSTRAINT fk_item PRIMARY KEY (id_item),
+    CONSTRAINT pk_item PRIMARY KEY (id_item),
     CONSTRAINT fk_item_req FOREIGN KEY (id_req)
         REFERENCES Request (id_req) ON UPDATE RESTRICT ON DELETE CASCADE,
-    CONSTRAINT fk_item_prod FOREIGN KEY (id_product)
+    CONSTRAINT fk_item_product FOREIGN KEY (id_product)
         REFERENCES Product (id_product) ON UPDATE RESTRICT ON DELETE RESTRICT,
     CONSTRAINT chk_quantity CHECK (quantity > 0)
 );
