@@ -17,7 +17,7 @@ DROP TABLE IF EXISTS RequestType;
 -- Тип заявки: Возврат, Гарантийный случай
 CREATE TABLE RequestType
 (
-    id_type   SERIAL,
+    id_type   INTEGER GENERATED ALWAYS AS IDENTITY,
     type_name VARCHAR(50) NOT NULL,
     CONSTRAINT pk_request_type PRIMARY KEY (id_type),
     CONSTRAINT uq_request_type_name UNIQUE (type_name)
@@ -26,7 +26,7 @@ CREATE TABLE RequestType
 -- Статусы заявки: Новая, На рассмотрении, В работе, Выполнена, Отклонена, Отменена
 CREATE TABLE RequestStatus
 (
-    id_status   SERIAL,
+    id_status   INTEGER GENERATED ALWAYS AS IDENTITY,
     status_name VARCHAR(50) NOT NULL,
     CONSTRAINT pk_request_status PRIMARY KEY (id_status),
     CONSTRAINT uq_request_status_name UNIQUE (status_name)
@@ -35,7 +35,7 @@ CREATE TABLE RequestStatus
 -- Типы дефектов: Заводской брак, Механическое повреждение, Дефект не обнаружен
 CREATE TABLE DefectType
 (
-    id_defect   SERIAL,
+    id_defect   INTEGER GENERATED ALWAYS AS IDENTITY,
     defect_name VARCHAR(100) NOT NULL,
     CONSTRAINT pk_defect_type PRIMARY KEY (id_defect),
     CONSTRAINT uq_defect_type_name UNIQUE (defect_name)
@@ -44,7 +44,7 @@ CREATE TABLE DefectType
 -- Типы решений: Ремонт, Замена, Возврат средств и другие
 CREATE TABLE DecisionType
 (
-    id_decision   SERIAL,
+    id_decision   INTEGER GENERATED ALWAYS AS IDENTITY,
     decision_name VARCHAR(100) NOT NULL,
     CONSTRAINT pk_decision_type PRIMARY KEY (id_decision),
     CONSTRAINT uq_decision_type_name UNIQUE (decision_name)
@@ -55,7 +55,7 @@ CREATE TABLE DecisionType
 -- Клиенты
 CREATE TABLE Client
 (
-    id_client SERIAL,
+    id_client INTEGER GENERATED ALWAYS AS IDENTITY,
     fio       VARCHAR(100) NOT NULL,
     phone     VARCHAR(50)  NOT NULL,
     email     VARCHAR(254) UNIQUE,
@@ -68,7 +68,7 @@ CREATE TABLE Client
 -- Сервисные центры
 CREATE TABLE ServiceCenter
 (
-    id_sc   SERIAL,
+    id_sc   INTEGER GENERATED ALWAYS AS IDENTITY,
     name    VARCHAR(200) NOT NULL,
     city    VARCHAR(100) NOT NULL,
     address VARCHAR(300) NOT NULL,
@@ -79,7 +79,7 @@ CREATE TABLE ServiceCenter
 -- Сотрудники
 CREATE TABLE Employee
 (
-    id_emp     SERIAL,
+    id_emp     INTEGER GENERATED ALWAYS AS IDENTITY,
     id_sc      INTEGER      NOT NULL,
     fio        VARCHAR(100) NOT NULL,
     department VARCHAR(100) NOT NULL,
@@ -94,7 +94,7 @@ CREATE TABLE Employee
 -- Товары
 CREATE TABLE Product
 (
-    id_product    SERIAL,
+    id_product    INTEGER GENERATED ALWAYS AS IDENTITY,
     serial_number VARCHAR(100) NOT NULL,
     name          VARCHAR(255) NOT NULL,
     category      VARCHAR(100) NOT NULL,
@@ -105,7 +105,7 @@ CREATE TABLE Product
 -- Заявки
 CREATE TABLE Request
 (
-    id_req       SERIAL,
+    id_req       INTEGER GENERATED ALWAYS AS IDENTITY,
     id_client    INTEGER NOT NULL,
     id_sc        INTEGER NOT NULL,
     id_emp       INTEGER, -- Может быть NULL, пока заявка не назначена.
@@ -130,7 +130,7 @@ CREATE TABLE Request
 -- Элементы заявки (Товары в заявке)
 CREATE TABLE RequestItem
 (
-    id_item    SERIAL,
+    id_item    INTEGER GENERATED ALWAYS AS IDENTITY,
     id_req     INTEGER NOT NULL,
     id_product INTEGER NOT NULL,
     quantity   INTEGER DEFAULT 1,
@@ -146,7 +146,7 @@ CREATE TABLE RequestItem
 -- Акты обслуживания
 CREATE TABLE ServiceReport
 (
-    id_report   SERIAL,
+    id_report   INTEGER GENERATED ALWAYS AS IDENTITY,
     id_req      INTEGER NOT NULL,
     id_emp      INTEGER NOT NULL,
     report_date DATE DEFAULT CURRENT_DATE,
@@ -161,7 +161,7 @@ CREATE TABLE ServiceReport
 -- Результаты обслуживания (Строки акта по каждому товару)
 CREATE TABLE ServiceReportItem
 (
-    id_res           SERIAL,
+    id_res           INTEGER GENERATED ALWAYS AS IDENTITY,
     id_report        INTEGER NOT NULL,
     id_item          INTEGER NOT NULL,
     id_defect        INTEGER NOT NULL,
@@ -180,26 +180,3 @@ CREATE TABLE ServiceReportItem
     CONSTRAINT uq_res_item UNIQUE (id_item), -- Один товар из заявки получает один результат.
     CONSTRAINT chk_cost CHECK (cost >= 0)
 );
-
--- 3. НАПОЛНЕНИЕ СПРАВОЧНИКОВ
-
-INSERT INTO RequestType (type_name)
-VALUES ('Возврат'),
-       ('Гарантийный случай');
-INSERT INTO RequestStatus (status_name)
-VALUES ('Новая'),
-       ('На рассмотрении'),
-       ('В работе'),
-       ('Выполнена'),
-       ('Отклонена'),
-       ('Отменена');
-INSERT INTO DefectType (defect_name)
-VALUES ('Заводской брак'),
-       ('Механическое повреждение'),
-       ('Дефект не обнаружен'),
-       ('Программный сбой');
-INSERT INTO DecisionType (decision_name)
-VALUES ('Гарантийный ремонт'),
-       ('Замена товара'),
-       ('Возврат денежных средств'),
-       ('Отказ в обслуживании');
